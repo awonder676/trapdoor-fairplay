@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trap Door fair-play report</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1d2630;--mute:#6b7680;--line:#e2e5e0;--light:#e9ece4;--dark:#8fa3a2;--hole:#2b3138;
+  --t1:#2f7d4f;--inacc:#d4a017;--mistake:#e07b24;--blunder:#c8382c;--w:#c9ced3;--b:#3b4752;--nnue:#2b6cb0;--hce:#9b5de5;--accent:#2b6cb0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}
+header .meta{color:var(--mute);font-size:12.5px}
+nav{margin-left:auto;display:flex;gap:6px}
+button,select{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 11px;cursor:pointer;color:var(--ink)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{margin:12px 22px 0;padding:9px 13px;background:#fff8e6;border:1px solid #f0dfae;border-radius:8px;font-size:12.5px;color:#5c4a12}
+main{padding:14px 22px 30px}
+.layout{display:grid;grid-template-columns:230px minmax(330px,440px) 1fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#gameList{display:flex;flex-direction:column;gap:4px;max-height:78vh;overflow:auto}
+.gi{padding:7px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.gi:hover{background:var(--bg)}
+.gi.on{border-color:var(--accent);background:#eef4fb}
+.gi b{font-weight:600}.gi small{display:block;color:var(--mute);font-size:11.5px}
+.players{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin:2px 2px 8px}
+.players span small{color:var(--mute);font-weight:400}
+#board{position:relative;aspect-ratio:1;width:100%;display:grid;grid-template-columns:repeat(8,1fr);border-radius:6px;overflow:hidden;user-select:none}
+.sq{position:relative}.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.hole{background:var(--hole);box-shadow:inset 0 0 0 1px #000}
+.sq.hl::after{content:"";position:absolute;inset:0;background:#f6d36b80}
+.sq .co{position:absolute;font-size:9.5px;color:#0007;left:3px;bottom:1px}
+.sq .ro{position:absolute;font-size:9.5px;color:#0007;right:3px;top:1px}
+.pc{position:absolute;inset:3%;width:94%;height:94%;fill:#fffdf3;--cut:#151f2b;stroke:#15202c;stroke-width:2.7;filter:drop-shadow(0 2px 1px #0003)}
+.pc.bk{fill:#172231;stroke:#080f17;--cut:#d4e2e6}
+#arrows{position:absolute;inset:0;pointer-events:none}
+.ctrl{display:flex;gap:6px;justify-content:center;margin-top:9px}
+.moveinfo{margin-top:10px;font-size:13px;height:84px;overflow:hidden}
+.moveinfo .k{color:var(--mute)}
+.badge{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:0 5px;font-size:11.5px;font-weight:600;color:#fff;background:#8a949c}
+.r1{background:var(--t1)}.r2{background:#5c9a74}.r3{background:#86b394}
+.c-inaccuracy{color:var(--inacc)}.c-mistake{color:var(--mistake)}.c-blunder{color:var(--blunder)}
+.bg-inaccuracy{background:var(--inacc)}.bg-mistake{background:var(--mistake)}.bg-blunder{background:var(--blunder)}
+#moves{position:relative;display:grid;grid-template-columns:34px 1fr 1fr;grid-auto-rows:24px;align-content:start;gap:1px 4px;height:250px;overflow:auto;font-size:13px;margin-top:10px}
+#moves .n{color:var(--mute);text-align:right;padding:2px 4px}
+#moves .m{padding:2px 6px;border-radius:5px;cursor:pointer;display:flex;gap:5px;align-items:center}
+#moves .m:hover{background:var(--bg)}#moves .m.on{background:#dbe8f6}
+#moves .m.unc{color:var(--mute)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.charts svg{width:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mute);font-weight:600;font-size:12px}
+tr.sec td{color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:none;padding-top:10px}
+td .sub{color:var(--mute);font-size:11.5px}
+.tog{display:inline-flex;gap:4px;margin-left:8px}
+.tog button{padding:2px 9px;font-size:12px}
+#playersView table td,#playersView table th{font-size:12.5px}
+#playersView tbody tr{cursor:pointer}#playersView tbody tr:hover{background:var(--bg)}
+.help{color:var(--mute);font-size:12px;margin-top:8px}
+.help dt{font-weight:600;color:var(--ink);display:inline}.help dd{display:inline;margin:0 0 0 4px}
+.help div{margin:2px 0}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}#gameList{max-height:220px}}
+</style>
+</head>
+<body>
+<!--PIECES-->
+<header>
+  <h1>Trap Door fair-play report</h1>
+  <span class="meta" id="meta"></span>
+  <nav><button id="tabGames" class="on">Games</button><button id="tabPlayers">Players</button></nav>
+</header>
+<div class="note">Descriptive statistics only. There is no baseline of honest players at these ratings yet, so these numbers can't show on their own whether anyone cheated: strong players have very accurate games, and a few short games prove nothing.</div>
+<main>
+<section id="gamesView" class="layout">
+  <div class="card"><h2>Games</h2><div id="gameList"></div></div>
+  <div class="card">
+    <div class="players"><span id="pTop"></span><button id="flip" title="Flip board (F)">⇅</button></div>
+    <div id="board"></div>
+    <div class="players" style="margin-top:8px"><span id="pBot"></span><span id="clock" class="meta"></span></div>
+    <div class="ctrl"><button data-go="start">⏮</button><button data-go="-1">◀</button><button data-go="1">▶</button><button data-go="end">⏭</button></div>
+    <div class="moveinfo" id="moveInfo"></div>
+    <div id="moves"></div>
+  </div>
+  <div class="right">
+    <div class="card charts">
+      <h2>Win chance for White <span class="tog" id="engTog1"></span></h2>
+      <svg id="evalChart" height="170"></svg>
+      <div class="legend"><span><i style="background:var(--nnue)"></i>NNUE (Gen 2)</span><span><i style="background:var(--hce)"></i>Classical</span><span>● critical move</span><span>┆ rim drops</span></div>
+    </div>
+    <div class="card charts">
+      <h2>Time per move</h2>
+      <svg id="timeChart" height="190"></svg>
+      <div class="legend"><span>White above, Black below · colour = move quality from the selected engine · grey = not counted</span></div>
+    </div>
+    <div class="card">
+      <h2>Statistics <span class="tog" id="engTog2"></span></h2>
+      <table id="stats"></table>
+      <dl class="help" id="help"></dl>
+    </div>
+  </div>
+</section>
+<section id="playersView" hidden>
+  <div class="card">
+    <h2>All games, per player <span class="tog" id="engTog3"></span></h2>
+    <table id="ptable"></table>
+    <p class="help">Click a player to open their first game. Counted moves exclude the first 4 moves each, forced moves and positions already decided (±600 cp).</p>
+  </div>
+</section>
+</main>
+<script>
+const R=/*DATA*/null;
+const $=id=>document.getElementById(id);
+let gi=0, ply=0, eng='nnue', flipped=false;
+const G=()=>R.games[gi];
+const files='abcdefgh';
+const cls2col={inaccuracy:'var(--inacc)',mistake:'var(--mistake)',blunder:'var(--blunder)'};
+const win=cp=>100/(1+Math.exp(-Math.max(-2000,Math.min(2000,cp))/R.rules.scale));
+const fmt=(v,d=1)=>v==null?'–':(+v).toFixed(d);
+const cpStr=cp=>Math.abs(cp)>=9000?(cp>0?'#':'-#')+(10000-Math.abs(cp)):(cp>0?'+':'')+(cp/100).toFixed(2);
+const resultOf=g=>g.tags.Result||'*';
+
+$('meta').textContent=`${R.games.length} games · depth ${R.meta.depth}, MultiPV ${R.meta.multipv} · NNUE (Gen 2) and classical · ${R.meta.generated}`;
+
+function engToggles(){
+  for(const id of ['engTog1','engTog2','engTog3']){
+    $(id).innerHTML=['nnue','classical'].map(e=>`<button data-eng="${e}" class="${e===eng?'on':''}">${e==='nnue'?'NNUE':'Classical'}</button>`).join('');
+  }
+  document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{eng=b.dataset.eng;renderAll();});
+}
+
+function gameList(){
+  $('gameList').innerHTML=R.games.map((g,i)=>{
+    const t=g.tags, end=g.end||g.result_state.reason;
+    return `<div class="gi ${i===gi?'on':''}" data-i="${i}"><b>${t.White}</b> – <b>${t.Black}</b>
+      <small>${resultOf(g)} · ${end} · ${Math.ceil(g.moves.length/2)} moves · ${t.UTCTime?t.UTCTime.slice(0,5)+' UTC':''}</small></div>`;}).join('');
+  document.querySelectorAll('.gi').forEach(d=>d.onclick=()=>openGame(+d.dataset.i));
+}
+
+function openGame(i,p){gi=i;ply=p??0;renderAll();}
+
+function parseFen(fen){
+  const rows=fen.split(' ')[0].split('/'), sq={};
+  rows.forEach((row,r)=>{let f=0;for(const c of row){if(/\d/.test(c))f+=+c;else{sq[files[f]+(8-r)]=c;f++;}}});
+  return sq;
+}
+
+function board(){
+  const g=G(), sq=parseFen(g.fens[ply]);
+  const last=ply>0?g.moves[ply-1]:null;
+  let h='';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+    const rank=flipped?r+1:8-r, file=flipped?7-f:f, name=files[file]+rank, c=sq[name];
+    const lightSq=(file+rank)%2===0;  // a1 (0+1) is dark, h1 (7+1) is light
+    let cl='sq '+(c==='*'?'hole':lightSq?'l':'d');
+    if(last&&(last.slice(0,2)===name||last.slice(2,4)===name))cl+=' hl';
+    h+=`<div class="${cl}">`;
+    if(f===0)h+=`<span class="ro">${rank}</span>`;
+    if(r===7)h+=`<span class="co">${files[file]}</span>`;
+    if(c&&c!=='*')h+=`<svg class="pc ${c===c.toLowerCase()?'bk':''}" viewBox="0 0 80 80"><use href="#${c.toLowerCase()}"/></svg>`;
+    h+='</div>';
+  }
+  h+='<svg id="arrows" viewBox="0 0 8 8"></svg>';
+  $('board').innerHTML=h;
+  const rec=g.recs[eng][ply];
+  if(rec&&rec.best)arrow(rec.best,'#2b6cb0cc');
+  const t=g.tags, top=flipped?['White','WhiteElo']:['Black','BlackElo'], bot=flipped?['Black','BlackElo']:['White','WhiteElo'];
+  $('pTop').innerHTML=`${t[top[0]]} <small>${t[top[1]]||''}</small>`;
+  $('pBot').innerHTML=`${t[bot[0]]} <small>${t[bot[1]]||''}</small>`;
+  const left=g.left[ply];
+  $('clock').textContent=left>0?`rim drops in ${left} ${left===1?'ply':'plies'}`:'rim has dropped';
+}
+
+function arrow(mv,color){
+  const xy=s=>{const f=files.indexOf(s[0]),r=+s[1];return flipped?[7-f+.5,r-.5]:[f+.5,8-r+.5];};
+  const [x1,y1]=xy(mv.slice(0,2)),[x2,y2]=xy(mv.slice(2,4));
+  const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1)-.32;
+  const ex=x1+Math.cos(a)*L, ey=y1+Math.sin(a)*L;
+  const hx=(d,s)=>[ex+Math.cos(a+s)*d,ey+Math.sin(a+s)*d];
+  const [p1,p2]=[hx(-.36,.5),hx(-.36,-.5)];
+  $('arrows').innerHTML=`<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${color}" stroke-width=".16" stroke-linecap="round"/>
+   <polygon points="${x2-Math.cos(a)*.18},${y2-Math.sin(a)*.18} ${p1} ${p2}" fill="${color}"/>`;
+}
+
+function moveInfo(){
+  const g=G();
+  if(ply===0){$('moveInfo').innerHTML=`<span class="k">Start position. Blue arrow = engine's best move.</span>`;return;}
+  const r=g.recs[eng][ply-1], san=g.sans[ply-1], side=(ply-1)%2?'Black':'White';
+  const num=Math.floor((ply-1)/2)+1+((ply-1)%2?'…':'.');
+  if(!r){$('moveInfo').innerHTML=`<b>${num} ${san}</b>`;return;}
+  const bestSan=r.best===g.moves[ply-1]?'the same':r.best;
+  $('moveInfo').innerHTML=`<b>${num} ${san}</b> <span class="badge ${r.rank<=3?'r'+r.rank:''}">${r.rank>5?'>5':'T'+r.rank}</span>
+    ${r.cls?`<b class="c-${r.cls}">${r.cls}</b>`:''} ${r.counted?'':'<span class="k">(not counted: '+(r.phase==='book'?'opening':'forced or decided')+')</span>'}
+    <div><span class="k">${side} took</span> ${fmt(r.time)} s · <span class="k">eval</span> ${cpStr(r.cp)} <span class="k">vs best</span> ${cpStr(r.bestcp)} (${r.best}) · <span class="k">win% lost</span> ${fmt(r.loss)}</div>
+    <div class="k">${r.critical?'Critical: only one good move here (best is '+fmt(r.gap)+' win% clear of the 2nd).':'Gap best→2nd: '+fmt(r.gap)+' win%.'} Phase: ${r.phase}.</div>`;
+}
+
+function moveList(){
+  const g=G(); let h='';
+  for(let i=0;i<g.sans.length;i++){
+    if(i%2===0)h+=`<div class="n">${i/2+1}.</div>`;
+    const r=g.recs[eng][i];
+    const dot=r&&r.cls?`<span class="dot bg-${r.cls}"></span>`:'';
+    const b=r?`<span class="badge ${r.rank<=3?'r'+r.rank:''}" style="font-size:10px;min-width:18px">${r.rank>5?'>5':r.rank}</span>`:'';
+    h+=`<div class="m ${ply===i+1?'on':''} ${r&&!r.counted?'unc':''}" data-p="${i+1}">${g.sans[i]} ${b}${dot}</div>`;
+  }
+  if(g.end)h+=`<div class="n"></div><div class="m unc" style="grid-column:span 2">${g.end} ${resultOf(g)}</div>`;
+  if(g.ignored)h+=`<div class="n"></div><div class="m unc" style="grid-column:span 2">${g.ignored} later moves not analysed: ${g.stop||'engine scores the game as over'}</div>`;
+  $('moves').innerHTML=h;
+  document.querySelectorAll('#moves .m[data-p]').forEach(d=>d.onclick=()=>{ply=+d.dataset.p;renderPos();});
+  const box=$('moves'), on=box.querySelector('.m.on');
+  if(on){const top=on.offsetTop, bot=top+on.offsetHeight;  // scroll only the list, never the page
+    if(top<box.scrollTop)box.scrollTop=top-4; else if(bot>box.scrollTop+box.clientHeight)box.scrollTop=bot-box.clientHeight+4;}
+}
+
+function svgEl(svg){const w=svg.clientWidth||600,h=+svg.getAttribute('height');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return [w,h];}
+
+function evalChart(){
+  const g=G(), svg=$('evalChart'), [W,H]=svgEl(svg), n=g.moves.length, pad=24;
+  const x=i=>pad+(W-pad-6)*(i/Math.max(1,n)), y=v=>6+(H-24)*(1-v/100);
+  let s=`<rect x="${pad}" y="6" width="${W-pad-6}" height="${H-24}" fill="#fafbf9"/>`;
+  for(const v of [0,25,50,75,100])s+=`<line x1="${pad}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="#e8eae6"/><text x="${pad-4}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#8a949c">${v}</text>`;
+  const dropPly=g.drop?g.drop.ply:null;
+  if(dropPly)s+=`<line x1="${x(dropPly)}" x2="${x(dropPly)}" y1="6" y2="${H-18}" stroke="#8a949c" stroke-dasharray="3 3"/><text x="${x(dropPly)+3}" y="16" font-size="10" fill="#8a949c">drop</text>`;
+  for(const [e,col] of [['classical','var(--hce)'],['nnue','var(--nnue)']]){
+    const pts=[];
+    g.recs[e].forEach((r,i)=>{if(r)pts.push([x(i),y(win(i%2?-r.bestcp:r.bestcp))]);});
+    s+=`<polyline fill="none" stroke="${col}" stroke-width="${e===eng?2:1.2}" opacity="${e===eng?1:.55}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+  }
+  g.recs[eng].forEach((r,i)=>{ if(r&&r.critical){const v=win(i%2?-r.bestcp:r.bestcp);s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${r.rank===1?'var(--t1)':'var(--blunder)'}"><title>critical: ${r.rank===1?'found':'missed'}</title></circle>`;}});
+  s+=`<line x1="${x(ply)}" x2="${x(ply)}" y1="6" y2="${H-18}" stroke="var(--ink)" stroke-width="1"/>`;
+  for(let m=10;m<=n/2;m+=10)s+=`<text x="${x(m*2)}" y="${H-5}" font-size="10" text-anchor="middle" fill="#8a949c">${m}</text>`;
+  svg.innerHTML=s;
+  svg.onclick=ev=>{const b=svg.getBoundingClientRect();ply=Math.max(0,Math.min(n,Math.round((ev.clientX-b.left-pad)/(b.width-pad-6)*n)));renderPos();};
+}
+
+function timeChart(){
+  const g=G(), svg=$('timeChart'), [W,H]=svgEl(svg), n=g.moves.length, pad=30, mid=H/2;
+  const mx=Math.max(5,...g.spent);
+  const bw=(W-pad-6)/Math.max(1,Math.ceil(n/2));
+  const h=v=>(mid-12)*Math.min(1,v/mx);
+  let s=`<line x1="${pad}" x2="${W-6}" y1="${mid}" y2="${mid}" stroke="#c9ced3"/>`;
+  for(const v of [mx/2,mx])for(const sg of [-1,1])s+=`<text x="${pad-4}" y="${mid-sg*h(v)+4}" font-size="10" text-anchor="end" fill="#8a949c">${v.toFixed(0)}s</text><line x1="${pad}" x2="${W-6}" y1="${mid-sg*h(v)}" y2="${mid-sg*h(v)}" stroke="#eef0ec"/>`;
+  if(g.drop){const xd=pad+bw*(g.drop.ply/2);s+=`<line x1="${xd}" x2="${xd}" y1="4" y2="${H-4}" stroke="#8a949c" stroke-dasharray="3 3"/>`;}
+  g.spent.forEach((t,i)=>{
+    const r=g.recs[eng][i], m=Math.floor(i/2), xx=pad+bw*m+1, hh=Math.max(1,h(t));
+    const col=!r||!r.counted?'#c9ced3':r.cls?cls2col[r.cls]:(r.rank===1?'var(--t1)':i%2?'var(--b)':'#7f8b95');
+    const yy=i%2?mid:mid-hh;
+    s+=`<rect x="${xx}" y="${yy}" width="${Math.max(1,bw-2)}" height="${hh}" fill="${col}" ${ply===i+1?'stroke="var(--ink)" stroke-width="1.5"':''} data-p="${i+1}"><title>${m+1}${i%2?'…':'.'} ${g.sans[i]}: ${t.toFixed(1)} s${r?` · T${r.rank>5?'>5':r.rank}${r.cls?' · '+r.cls:''}`:''}</title></rect>`;
+  });
+  s+=`<text x="${W-8}" y="14" font-size="10.5" text-anchor="end" fill="#8a949c">White</text><text x="${W-8}" y="${H-5}" font-size="10.5" text-anchor="end" fill="#8a949c">Black</text>`;
+  svg.innerHTML=s;
+  svg.querySelectorAll('rect[data-p]').forEach(r=>r.onclick=()=>{ply=+r.dataset.p;renderPos();});
+}
+
+function rows(sum,defs){return defs.map(d=>d.sec?`<tr class="sec"><td colspan="3">${d.sec}</td></tr>`:`<tr><td>${d[0]}</td>${sum.map(s=>`<td>${d[1](s)}</td>`).join('')}</tr>`).join('');}
+const splitStr=sp=>{const [a,b]=eng==='nnue'?['NNUE','classical']:['classical','NNUE'];return `${a} ${sp.this} · ${b} ${sp.other} · neither ${sp.neither}`;};
+const pct=v=>v==null?'–':fmt(v)+'%';
+const STAT_ROWS=[
+  {sec:'Engine matching (counted moves)'},
+  ['Counted / all moves',s=>`${s.counted??0} <span class="sub">/ ${s.moves}</span>`],
+  ['T1 / T2 / T3',s=>`${pct(s.t1)} <span class="sub">/ ${pct(s.t2)} / ${pct(s.t3)}</span>`],
+  ['Critical moves found',s=>s.critical?`${s.critical_found} / ${s.critical}`:'–'],
+  ['Longest T1 streak',s=>s.streak??'–'],
+  ['Picked when engines disagree',s=>s.split&&s.split.n?splitStr(s.split)+` <span class="sub">of ${s.split.n}</span>`:'–'],
+  {sec:'Errors'},
+  ['Accuracy',s=>fmt(s.acc)],
+  ['Avg win% lost per move',s=>fmt(s.avg_loss,2)],
+  ['Inaccuracy / mistake / blunder',s=>s.counted?`<span class="c-inaccuracy">${s.inaccuracy}</span> / <span class="c-mistake">${s.mistake}</span> / <span class="c-blunder">${s.blunder}</span>`:'–'],
+  ['Error rate · blunder rate',s=>`${pct(s.error_rate)} · ${pct(s.blunder_rate)}`],
+  {sec:'Time'},
+  ['Mean · median per move',s=>s.time_mean!=null?`${fmt(s.time_mean)} s · ${fmt(s.time_median)} s`:'–'],
+  ['Variation (CV)',s=>fmt(s.time_cv,2)],
+  ['Time vs difficulty (ρ)',s=>fmt(s.time_vs_gap,2)],
+  ['Critical moves found in < 2 s',s=>s.critical?`${s.critical_fast??0} / ${s.critical}`:'–'],
+  ['Time in book · pre-drop · post-drop',s=>['book','pre-drop','post-drop'].map(p=>s.phases&&s.phases[p]?fmt(s.phases[p].time,0)+'s':'–').join(' · ')],
+  ['T1 pre-drop · post-drop',s=>['pre-drop','post-drop'].map(p=>s.phases&&s.phases[p]?pct(s.phases[p].t1):'–').join(' · ')],
+];
+
+function stats(){
+  const g=G(), sum=[g.summary[0][eng],g.summary[1][eng]];
+  const dropRow=g.drop?`<tr class="sec"><td colspan="3">Rim drop (move ${Math.ceil(g.drop.ply/2)})</td></tr><tr><td>Material lost in the drop</td><td>${g.drop.white_value} <span class="sub">${g.drop.white}</span></td><td>${g.drop.black_value} <span class="sub">${g.drop.black}</span></td></tr>`:'';
+  $('stats').innerHTML=`<thead><tr><th></th><th>${g.tags.White} (W)</th><th>${g.tags.Black} (B)</th></tr></thead><tbody>${rows(sum,STAT_ROWS)}${dropRow}</tbody>`;
+  $('help').innerHTML=[
+    ['T1/T2/T3','share of counted moves that were the engine\'s 1st, top-2 or top-3 choice (ties count as the better rank).'],
+    ['Counted','excludes the first 4 moves each, positions with one legal move, and positions already decided (±6 pawns).'],
+    ['Critical','the best move is ≥ '+R.rules.critical+' win% points better than the 2nd: there is one move to find.'],
+    ['Engines disagree','counted moves where the NNUE and classical top choices differ: which one this player picked.'],
+    ['Errors','win% lost: inaccuracy ≥ 5, mistake ≥ 10, blunder ≥ 15. Win% uses the eval scale fitted to Trap Door data ('+R.rules.scale+' cp).'],
+    ['ρ','rank correlation between time spent and how much the best move stands out. Humans usually think longer on harder moves (positive ρ).'],
+    ['Drop material','pieces and pawns on the rim when it fell, in pawns (P=1, N/B=3, R=5, Q=9). Everyone loses their a/h-pawns and corner rooks unless they move them, so compare the two players rather than the raw number.'],
+  ].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+}
+
+function playersTable(){
+  const ps=Object.entries(R.players).sort((a,b)=>b[1].games.length-a[1].games.length||(b[1][eng].counted||0)-(a[1][eng].counted||0));
+  const cols=[['Player',([n])=>n],['Games',([,p])=>p.games.length],['Counted',([,p])=>p[eng].counted??0],
+    ['T1',([,p])=>pct(p[eng].t1)],['T2',([,p])=>pct(p[eng].t2)],['T3',([,p])=>pct(p[eng].t3)],
+    ['Acc.',([,p])=>fmt(p[eng].acc)],['Win% lost',([,p])=>fmt(p[eng].avg_loss,2)],
+    ['I / M / B',([,p])=>p[eng].counted?`${p[eng].inaccuracy} / ${p[eng].mistake} / ${p[eng].blunder}`:'–'],
+    ['Blunder rate',([,p])=>pct(p[eng].blunder_rate)],
+    ['Critical found',([,p])=>p[eng].critical?`${p[eng].critical_found} / ${p[eng].critical}`:'–'],
+    ['Best streak',([,p])=>p[eng].streak??'–'],['Median time',([,p])=>p[eng].time_median!=null?fmt(p[eng].time_median)+' s':'–'],
+    ['Time CV',([,p])=>fmt(p[eng].time_cv,2)],['ρ time',([,p])=>fmt(p[eng].time_vs_gap,2)],
+    ['Picked when engines disagree',([,p])=>p[eng].split.n?splitStr(p[eng].split):'–']];
+  $('ptable').innerHTML=`<thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${ps.map(p=>`<tr data-g="${p[1].games[0]}">${cols.map(c=>`<td>${c[1](p)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  document.querySelectorAll('#ptable tbody tr').forEach(tr=>tr.onclick=()=>{show('games');openGame(+tr.dataset.g);});
+}
+
+function renderPos(){board();moveInfo();moveList();evalChart();timeChart();}
+function renderAll(){engToggles();gameList();renderPos();stats();playersTable();}
+function show(v){$('gamesView').hidden=v!=='games';$('playersView').hidden=v!=='players';$('tabGames').classList.toggle('on',v==='games');$('tabPlayers').classList.toggle('on',v==='players');if(v==='games')renderPos();}
+$('tabGames').onclick=()=>show('games');$('tabPlayers').onclick=()=>show('players');
+$('flip').onclick=()=>{flipped=!flipped;board();};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function go(d){const n=G().moves.length;ply=d==='start'?0:d==='end'?n:Math.max(0,Math.min(n,ply+ +d));renderPos();}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);else if(e.key==='Home')go('start');else if(e.key==='End')go('end');else if(e.key==='f')$('flip').click();else return;e.preventDefault();});
+window.addEventListener('resize',()=>{evalChart();timeChart();});
+const hp=new URLSearchParams(location.hash.slice(1));if(hp.has('g'))gi=+hp.get('g');if(hp.has('p'))ply=+hp.get('p');
+renderAll();if(hp.get('v')==='players')show('players');
+</script>
+</body>
+</html>

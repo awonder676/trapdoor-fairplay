@@ -1,0 +1,9 @@
+*.sh   text eol=lf
+*.bat  text eol=crlf
+*.py   text eol=lf
+*.html text eol=lf
+*.pgn  text
+*.json -diff
+engine/windows/* binary
+engine/linux/*   binary
+*.bin  binary
