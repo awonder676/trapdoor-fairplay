@@ -19,6 +19,7 @@ trapdoor_fairplay/
 │   └── <batch>.html       one per pgn/ subfolder
 ├── pgn/                   chess.com PGN exports, one file per game, named by game id; one subfolder per batch
 │   ├── 2026-12-21_qualifier/
+│   ├── 2026-12-22_qualifier/
 │   └── ohnomyqueensadge/
 ├── data/
 │   └── games.json         analysis database: every position, both engines, MultiPV 5
@@ -91,5 +92,5 @@ These figures are evidence to weigh, not a verdict. Short games, opening prepara
 ## Games left out
 
 - **132493621:** at the drop, a black pawn on c2 ends up on the new edge. The engine then only allows it to promote, but chess.com let the game go on (13…Ke6), so the game is skipped.
-- **131703111:** an older game played before the rule change; the rim never drops, so it is skipped.
+- **131703111** and **131703087:** older games played under the earlier rules, where the rim never drops, so they are skipped.
 - **140059656:** analysed up to ply 59, where the engine scores a threefold repetition, though chess.com played on.

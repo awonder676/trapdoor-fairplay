@@ -1,0 +1,17 @@
+[Site "https://www.chess.com/variants/game/140124095"]
+[Date "2026.12.22"]
+[White "ikhasu"]
+[Black "theeldest1"]
+[Result "1-0"]
+[BlackElo "1995"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]
+[GameOver "1"]
+[Termination "Resigned"]
+[TimeControl "180+0"]
+[UTCDate "2026.12.22"]
+[UTCTime "21:28:45.903"]
+[Variant "Trap Door Chess Championship Qualifier"]
+[WhiteElo "2045"]
+[CurrentMove "28"]
+
+1. e4 {[%clk 0:02:58.684] [%ts 1382]} 1... d5 {[%clk 0:02:58.627] [%ts 2946]} 2. exd5 {[%clk 0:02:57.702] [%ts 3995]} 2... e5 {[%clk 0:02:55.478] [%ts 7359]} 3. d4 {[%clk 0:02:56.673] [%ts 8454]} 3... exd4 {[%clk 0:02:52.928] [%ts 11187]} 4. Bc4 {[%clk 0:02:53.802] [%ts 14130]} 4... Nf6 {[%clk 0:02:50.433] [%ts 16820]} 5. Bf4 {[%clk 0:02:48.039] [%ts 22648]} 5... Bc5 {[%clk 0:02:47.925] [%ts 25341]} 6. Qd3 {[%clk 0:02:44.922] [%ts 28528]} 6... Qe7+ {[%clk 0:02:37.226] [%ts 39410]} 7. Ne2 {[%clk 0:02:37.052] [%ts 47356]} 7... Bg4 {[%clk 0:02:34.842] [%ts 49905]} 8. f3 {[%clk 0:02:30.311] [%ts 56725]} 8... Kd7 {[%clk 0:02:30.505] [%ts 61290]} 9. Kd2 {[%clk 0:02:06.895] [%ts 84781]} 9... Re8 {[%clk 0:01:59.107] [%ts 116380]} 10. Nxd4 {[%clk 0:01:52.627] [%ts 130722]} 10... Bxd4 {[%clk 0:00:55.078] [%ts 194983]} 11. Qxd4 {[%clk 0:01:47.608] [%ts 200070]} 11... Qb4+ {[%clk 0:00:52.646] [%ts 202742]} 12. Nc3 {[%clk 0:01:45.529] [%ts 204885]} 12... c5 {[%clk 0:00:35.752] [%ts 222020]} 13. dxc6+ {[%clk 0:01:37.742] [%ts 229868]} 13... Kxc6 {[%clk 0:00:31.169] [%ts 234647]} 14. Bb5+ {[%clk 0:01:16.094] [%ts 256355]} 14... R {[%clk 0:00:27.901] [%ts 259623]} 1-0
